@@ -1,0 +1,85 @@
+R38-T010 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t010/example.py
+Expected stdout:
+IoU: 0.14285714285714285
+Actual stdout:
+IoU: 0.14285714285714285
+Actual exit: 0
+
+Fresh-process scenarios after implementation
+Predict the partial overlap
+  Input/call: intersection_over_union([0, 0, 2, 2], [1, 1, 3, 3])
+  Expected: 0.14285714285714285
+  Actual:   0.14285714285714285
+  Expected exit: 0, actual exit: 0
+Diagnose inverted x
+  Input/call: intersection_over_union([2, 0, 0, 2], [0, 0, 2, 2])
+  Expected: ValueError: inverted box: minimum coordinate exceeds its maximum
+  Actual:   ValueError: inverted box: minimum coordinate exceeds its maximum
+  Expected exit: 1, actual exit: 1
+Corrected identical box
+  Input/call: intersection_over_union([0, 0, 2, 2], [0, 0, 2, 2])
+  Expected: 1.0
+  Actual:   1.0
+  Expected exit: 0, actual exit: 0
+Disjoint boxes
+  Input/call: intersection_over_union([0, 0, 2, 2], [3, 3, 5, 5])
+  Expected: 0.0
+  Actual:   0.0
+  Expected exit: 0, actual exit: 0
+Edge contact
+  Input/call: intersection_over_union([0, 0, 2, 2], [2, 0, 4, 2])
+  Expected: 0.0
+  Actual:   0.0
+  Expected exit: 0, actual exit: 0
+Zero-area box with positive union
+  Input/call: intersection_over_union([1, 0, 1, 2], [0, 0, 2, 2])
+  Expected: 0.0
+  Actual:   0.0
+  Expected exit: 0, actual exit: 0
+Zero-area union
+  Input/call: intersection_over_union([1, 0, 1, 2], [1, 0, 1, 2])
+  Expected: 0.0
+  Actual:   0.0
+  Expected exit: 0, actual exit: 0
+
+Discovery check
+$ python3 -m unittest discover -s lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t010 -p "test_*.py"
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_choose_zero_area_boundary_policy (test_example.IoUScenarioTests) ... ok
+test_diagnose_inverted_box_and_fix_coordinate_order (test_example.IoUScenarioTests) ... ok
+test_identical_disjoint_and_touching_boxes (test_example.IoUScenarioTests) ... ok
+test_predict_output_for_partial_overlap (test_example.IoUScenarioTests) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result in a temporary copy
+Replace 'union = area_first + area_second - intersection' with 'union = area_first + area_second'.
+Expected assertion failure and exit 1.
+FAIL: test_diagnose_inverted_box_and_fix_coordinate_order (test_example.IoUScenarioTests.test_diagnose_inverted_box_and_fix_coordinate_order)
+AssertionError: 0.5 != 1.0
+FAIL: test_identical_disjoint_and_touching_boxes (test_example.IoUScenarioTests.test_identical_disjoint_and_touching_boxes) (second=[0, 0, 2, 2])
+AssertionError: 0.5 != 1.0
+FAIL: test_predict_output_for_partial_overlap (test_example.IoUScenarioTests.test_predict_output_for_partial_overlap)
+AssertionError: 0.125 != 0.14285714285714285 within 7 places (0.01785714285714285 difference)
+Ran 4 tests in 0.001s
+FAILED (failures=3)
+Actual exit: 1
