@@ -68,6 +68,18 @@ def train(positive_examples, negative_examples, num_iterations = 100, eta = 1):
     return weights
 ```
 
+### Applied lab for comparing learning rates
+
+The [one-step perceptron lab](applied-labs/r38-t009/README.md) compares three update sizes on one synthetic sample using classes 0 and 1.
+
+From the repository root with Python 3 and its standard library, run
+
+~~~sh
+python3 lessons/3-NeuralNetworks/03-Perceptron/applied-labs/r38-t009/example.py
+~~~
+
+With initial weights `[0, 0]`, bias `0`, features `[1, 2]`, and target `1`, the initial prediction is `0`. At rates `0.5`, `1`, and `2`, all three predict `1` after the update and give scores `3`, `6`, and `12`. Rate `1` gives weights `[1, 2]` and bias `1`.
+
 ## Conclusion
 
 In this lesson, you learned about a perceptron, which is a binary classification model, and how to train it by using a weights vector.
