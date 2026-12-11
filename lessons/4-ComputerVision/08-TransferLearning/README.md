@@ -33,6 +33,18 @@ Let's see transfer learning in action in corresponding notebooks:
 * [Transfer Learning - PyTorch](TransferLearningPyTorch.ipynb)
 * [Transfer Learning - TensorFlow](TransferLearningTF.ipynb)
 
+### Applied lab for fitting preprocessing on training data
+
+The [missing-value lab](applied-labs/r38-t007/README.md) extends the lesson's idea of reusing learned state. It learns one statistic from a synthetic training feature and applies it to validation inputs.
+
+From the repository root with Python 3 and its standard library, run
+
+~~~sh
+python3 lessons/4-ComputerVision/08-TransferLearning/applied-labs/r38-t007/example.py
+~~~
+
+Training `[2, None, 4]` gives mean `3.0`. Applying that stored value to validation `[100, None]` gives `[100, 3.0]`.
+
 ## Visualizing Adversarial Cat
 
 Pre-trained neural network contains different patterns inside it's *brain*, including notions of **ideal cat** (as well as ideal dog, ideal zebra, etc.). It would be interesting to somehow **visualize this image**. However, it is not simple, because patterns are spread all over the network weights, and also organized in a hierarchical structure.
