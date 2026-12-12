@@ -1,0 +1,123 @@
+R38-T006 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/6-Other/23-MultiagentSystems/applied-labs/r38-t006/example.py
+Expected stdout:
+Task order: ['A', 'B', 'C']
+Actual stdout:
+Task order: ['A', 'B', 'C']
+Actual exit: 0
+
+Fresh-process scenarios after implementation
+Required chain with C declared first
+  Input/call: order_tasks({'C': ['B'], 'A': [], 'B': ['A']})
+  Expected: ['A', 'B', 'C']
+  Actual:   ['A', 'B', 'C']
+  Expected exit: 0, actual exit: 0
+Empty plan
+  Input/call: order_tasks({})
+  Expected: []
+  Actual:   []
+  Expected exit: 0, actual exit: 0
+One task
+  Input/call: order_tasks({'A': []})
+  Expected: ['A']
+  Actual:   ['A']
+  Expected exit: 0, actual exit: 0
+Shared dependency
+  Input/call: order_tasks({'D': ['B', 'C'], 'C': ['A'], 'B': ['A'], 'A': []})
+  Expected: ['A', 'B', 'C', 'D']
+  Actual:   ['A', 'B', 'C', 'D']
+  Expected exit: 0, actual exit: 0
+Two-task cycle
+  Input/call: order_tasks({'A': ['B'], 'B': ['A']})
+  Expected: ValueError: Cycle detected at task A
+  Actual:   ValueError: Cycle detected at task A
+  Expected exit: 1, actual exit: 1
+Self cycle
+  Input/call: order_tasks({'A': ['A']})
+  Expected: ValueError: Cycle detected at task A
+  Actual:   ValueError: Cycle detected at task A
+  Expected exit: 1, actual exit: 1
+Unknown dependency
+  Input/call: order_tasks({'A': ['missing']})
+  Expected: ValueError: Task A depends on unknown task missing
+  Actual:   ValueError: Task A depends on unknown task missing
+  Expected exit: 1, actual exit: 1
+
+Baseline captured before extracting validate_dependencies
+Baseline SHA-256: f95250d699d54e2ab1f46921c7915a6e891808afa15ac7df67897dea4559bec3
+Required chain with C declared first
+  Input/call: order_tasks({'C': ['B'], 'A': [], 'B': ['A']})
+  Expected: ['A', 'B', 'C']
+  Actual:   ['A', 'B', 'C']
+  Expected exit: 0, actual exit: 0
+Empty plan
+  Input/call: order_tasks({})
+  Expected: []
+  Actual:   []
+  Expected exit: 0, actual exit: 0
+One task
+  Input/call: order_tasks({'A': []})
+  Expected: ['A']
+  Actual:   ['A']
+  Expected exit: 0, actual exit: 0
+Shared dependency
+  Input/call: order_tasks({'D': ['B', 'C'], 'C': ['A'], 'B': ['A'], 'A': []})
+  Expected: ['A', 'B', 'C', 'D']
+  Actual:   ['A', 'B', 'C', 'D']
+  Expected exit: 0, actual exit: 0
+Two-task cycle
+  Input/call: order_tasks({'A': ['B'], 'B': ['A']})
+  Expected: ValueError: Cycle detected at task A
+  Actual:   ValueError: Cycle detected at task A
+  Expected exit: 1, actual exit: 1
+Self cycle
+  Input/call: order_tasks({'A': ['A']})
+  Expected: ValueError: Cycle detected at task A
+  Actual:   ValueError: Cycle detected at task A
+  Expected exit: 1, actual exit: 1
+Unknown dependency
+  Input/call: order_tasks({'A': ['missing']})
+  Expected: ValueError: Task A depends on unknown task missing
+  Actual:   ValueError: Task A depends on unknown task missing
+  Expected exit: 1, actual exit: 1
+Comparison: the original capture, a new baseline run, and the refactored run matched on every output and exit code.
+
+Discovery check
+$ python3 -m unittest discover -s lessons/6-Other/23-MultiagentSystems/applied-labs/r38-t006 -p "test_*.py"
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_chain_is_ordered_by_dependencies (test_example.TaskOrderTests) ... ok
+test_empty_and_single_task (test_example.TaskOrderTests) ... ok
+test_shared_dependency_appears_once (test_example.TaskOrderTests) ... ok
+test_two_task_cycle_and_self_cycle (test_example.TaskOrderTests) ... ok
+test_unknown_dependency_names_both_tasks (test_example.TaskOrderTests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result in a temporary copy
+Replace 'return order' with 'return list(reversed(order))'.
+Expected assertion failure and exit 1.
+FAIL: test_chain_is_ordered_by_dependencies (test_example.TaskOrderTests.test_chain_is_ordered_by_dependencies)
+AssertionError: Lists differ: ['C', 'B', 'A'] != ['A', 'B', 'C']
+FAIL: test_shared_dependency_appears_once (test_example.TaskOrderTests.test_shared_dependency_appears_once)
+AssertionError: Lists differ: ['D', 'C', 'B', 'A'] != ['A', 'B', 'C', 'D']
+Ran 5 tests in 0.001s
+FAILED (failures=2)
+Actual exit: 1
