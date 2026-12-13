@@ -1,0 +1,96 @@
+R38-T005 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/3-NeuralNetworks/05-Frameworks/applied-labs/r38-t005/example.py
+Expected stdout:
+'help' -> support (rule=help, matched=('help',))
+  Mock support response
+'calculate' -> calculator (rule=calculate, matched=('calculate',))
+  Mock calculator response
+'unknown' -> fallback (rule=no_match, matched=())
+  Mock fallback response
+'calculate and help' -> support (rule=help, matched=('help', 'calculate'))
+  Mock support response
+Actual stdout:
+'help' -> support (rule=help, matched=('help',))
+  Mock support response
+'calculate' -> calculator (rule=calculate, matched=('calculate',))
+  Mock calculator response
+'unknown' -> fallback (rule=no_match, matched=())
+  Mock fallback response
+'calculate and help' -> support (rule=help, matched=('help', 'calculate'))
+  Mock support response
+Actual exit: 0
+
+Fresh-process scenarios after implementation
+Support
+  Input/call: route_request('help', local_handler)
+  Expected: ({'matched_rules': ('help',), 'chosen_rule': 'help', 'handler': 'support'}, 'Mock support response')
+  Actual:   ({'matched_rules': ('help',), 'chosen_rule': 'help', 'handler': 'support'}, 'Mock support response')
+  Expected exit: 0, actual exit: 0
+Calculator
+  Input/call: route_request('calculate', local_handler)
+  Expected: ({'matched_rules': ('calculate',), 'chosen_rule': 'calculate', 'handler': 'calculator'}, 'Mock calculator response')
+  Actual:   ({'matched_rules': ('calculate',), 'chosen_rule': 'calculate', 'handler': 'calculator'}, 'Mock calculator response')
+  Expected exit: 0, actual exit: 0
+Unknown
+  Input/call: route_request('unknown', local_handler)
+  Expected: ({'matched_rules': (), 'chosen_rule': 'no_match', 'handler': 'fallback'}, 'Mock fallback response')
+  Actual:   ({'matched_rules': (), 'chosen_rule': 'no_match', 'handler': 'fallback'}, 'Mock fallback response')
+  Expected exit: 0, actual exit: 0
+Ambiguous order and capitalization
+  Input/call: route_request('Calculate and HELP!', local_handler)
+  Expected: ({'matched_rules': ('help', 'calculate'), 'chosen_rule': 'help', 'handler': 'support'}, 'Mock support response')
+  Actual:   ({'matched_rules': ('help', 'calculate'), 'chosen_rule': 'help', 'handler': 'support'}, 'Mock support response')
+  Expected exit: 0, actual exit: 0
+Empty input
+  Input/call: route_request('', local_handler)
+  Expected: ({'matched_rules': (), 'chosen_rule': 'no_match', 'handler': 'fallback'}, 'Mock fallback response')
+  Actual:   ({'matched_rules': (), 'chosen_rule': 'no_match', 'handler': 'fallback'}, 'Mock fallback response')
+  Expected exit: 0, actual exit: 0
+Invalid input
+  Input/call: route_request(None, local_handler)
+  Expected: TypeError: request must be text
+  Actual:   TypeError: request must be text
+  Expected exit: 1, actual exit: 1
+Injected adapter failure
+  Input/call: route_request('help', lambda handler, request: int('mock service error'))
+  Expected: ValueError: invalid literal for int() with base 10: 'mock service error'
+  Actual:   ValueError: invalid literal for int() with base 10: 'mock service error'
+  Expected exit: 1, actual exit: 1
+
+Discovery check
+$ python3 -m unittest discover -s lessons/3-NeuralNetworks/05-Frameworks/applied-labs/r38-t005 -p "test_*.py"
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_adapter_error_propagates_without_retrying_or_using_fallback (test_example.RouterTests) ... ok
+test_ambiguity_follows_rule_priority_and_passes_original_text (test_example.RouterTests) ... ok
+test_non_text_request_raises (test_example.RouterTests) ... ok
+test_only_whole_words_match (test_example.RouterTests) ... ok
+test_single_intents_and_fallback (test_example.RouterTests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result in a temporary copy
+Replace 'RULES = (("help", "support"), ("calculate", "calculator"))' with 'RULES = (("calculate", "calculator"), ("help", "support"))'.
+Expected assertion failure and exit 1.
+FAIL: test_ambiguity_follows_rule_priority_and_passes_original_text (test_example.RouterTests.test_ambiguity_follows_rule_priority_and_passes_original_text)
+AssertionError: {'matched_rules': ('calculate', 'help'), 'chosen_rule': 'calc[27 chars]tor'} != {'matched_rules': ('help', 'calculate'), 'chosen_rule': 'help[19 chars]ort'}
+Ran 5 tests in 0.001s
+FAILED (failures=1)
+Actual exit: 1

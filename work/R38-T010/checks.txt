@@ -83,3 +83,34 @@ AssertionError: 0.125 != 0.14285714285714285 within 7 places (0.0178571428571428
 Ran 4 tests in 0.001s
 FAILED (failures=3)
 Actual exit: 1
+
+Recheck after integrating the merged IoU lesson
+Course main: 71f6fb45c0b98c08e9b667be1113da9b5931528d
+The Object Detection lesson contains both IoU lab links.
+$ python3 lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t010/example.py
+Expected: IoU: 0.14285714285714285
+Actual:   IoU: 0.14285714285714285
+
+$ python3 -m unittest discover -s lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t004 -p "test_*.py"
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0
+
+$ python3 -m unittest discover -s lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t010 -p "test_*.py"
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0
+
+$ /usr/bin/python3 -m unittest discover -s lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t010 -p "test_*.py"
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0

@@ -1,0 +1,117 @@
+R38-T003 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/3-NeuralNetworks/04-OwnFramework/applied-labs/r38-t003/example.py
+Expected stdout:
+Initial score=0, prediction=0
+Updated weights=[1, 2], bias=1
+Actual stdout:
+Initial score=0, prediction=0
+Updated weights=[1, 2], bias=1
+Actual exit: 0
+
+Normal, boundary and invalid fixtures
+Each fixture ran with python3 in its own process.
+Zero score, missed positive with args ([0, 0], 0, [1, 2], 1, 1)
+  Expected: (0, 0, [1, 2], 1)
+  Actual:   (0, 0, [1, 2], 1)
+  Expected exit: 0, actual exit: 0
+Positive score, correct with args ([1, 2], 1, [1, 2], 1, 1)
+  Expected: (6, 1, [1, 2], 1)
+  Actual:   (6, 1, [1, 2], 1)
+  Expected exit: 0, actual exit: 0
+Negative score, correct with args ([-1, 0], 0, [1, 2], 0, 1)
+  Expected: (-1, 0, [-1, 0], 0)
+  Actual:   (-1, 0, [-1, 0], 0)
+  Expected exit: 0, actual exit: 0
+False positive with args ([1, 2], 1, [1, 2], 0, 1)
+  Expected: (6, 1, [0, 0], 0)
+  Actual:   (6, 1, [0, 0], 0)
+  Expected exit: 0, actual exit: 0
+Zero score, half rate with args ([0, 0], 0, [1, 2], 1, 0.5)
+  Expected: (0, 0, [0.5, 1.0], 0.5)
+  Actual:   (0, 0, [0.5, 1.0], 0.5)
+  Expected exit: 0, actual exit: 0
+Invalid weight dimensions with args ([0], 0, [1, 2], 1, 1)
+  Expected: ValueError: weights and features must each have length 2
+  Actual:   ValueError: weights and features must each have length 2
+  Expected exit: 1, actual exit: 1
+Invalid feature dimensions with args ([0, 0], 0, [1, 2, 3], 1, 1)
+  Expected: ValueError: weights and features must each have length 2
+  Actual:   ValueError: weights and features must each have length 2
+  Expected exit: 1, actual exit: 1
+Invalid target with args ([0, 0], 0, [1, 2], 2, 1)
+  Expected: ValueError: target must be an integer 0 or 1
+  Actual:   ValueError: target must be an integer 0 or 1
+  Expected exit: 1, actual exit: 1
+
+Discovery check
+$ python3 -m unittest discover -s lessons/3-NeuralNetworks/04-OwnFramework/applied-labs/r38-t003 -p "test_*.py"
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_matches_hand_calculated_table (test_example.PerceptronStepTests) ... ok
+test_nonbinary_target (test_example.PerceptronStepTests) ... ok
+test_preserves_input_weights (test_example.PerceptronStepTests) ... ok
+test_wrong_vector_lengths (test_example.PerceptronStepTests) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result check (temporary copy)
+Change 'prediction = int(score > 0)' to 'prediction = int(score >= 0)'. Expect assertion failure and exit 1.
+FF...
+======================================================================
+FAIL: test_matches_hand_calculated_table (test_example.PerceptronStepTests.test_matches_hand_calculated_table) (case='zero tie, missed positive')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temporary copy>/test_example.py", line 17, in test_matches_hand_calculated_table
+    self.assertEqual(perceptron_step(*inputs), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 1, [0, 0], 0) != (0, 0, [1, 2], 1)
+
+First differing element 1:
+1
+0
+
+- (0, 1, [0, 0], 0)
++ (0, 0, [1, 2], 1)
+
+======================================================================
+FAIL: test_matches_hand_calculated_table (test_example.PerceptronStepTests.test_matches_hand_calculated_table) (case='zero tie, half rate')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temporary copy>/test_example.py", line 17, in test_matches_hand_calculated_table
+    self.assertEqual(perceptron_step(*inputs), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 1, [0.0, 0.0], 0.0) != (0, 0, [0.5, 1.0], 0.5)
+
+First differing element 1:
+1
+0
+
+- (0, 1, [0.0, 0.0], 0.0)
+?     ^     ^  ^       ^
+
++ (0, 0, [0.5, 1.0], 0.5)
+?     ^     ^  ^       ^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=2)
+Actual exit: 1

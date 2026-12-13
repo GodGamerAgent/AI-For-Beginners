@@ -134,6 +134,18 @@ Deliberative agents are much more complex than reactive, because they do not onl
 
 There are some platforms available for building multi-agent systems, such as [JADE](https://jade.tilab.com/). [This paper](https://arxiv.org/ftp/arxiv/papers/2007/2007.08961.pdf) contains a review of multi-agent platforms, together with a brief history of multi-agent systems and their different usage scenarios.
 
+### Applied lab for ordering a task plan
+
+The [task planning lab](applied-labs/r38-t006/README.md) uses a synthetic dependency graph to check what must happen before each action. It returns an order without executing the actions.
+
+From the repository root with Python 3 and its standard library, run
+
+~~~sh
+python3 lessons/6-Other/23-MultiagentSystems/applied-labs/r38-t006/example.py
+~~~
+
+The plan `{"C": ["B"], "A": [], "B": ["A"]}` prints `Task order: ['A', 'B', 'C']`. The lab also shows how a missing dependency or cycle is rejected before execution.
+
 ## Conclusion
 
 Multi-Agent systems can take very different forms and be used in many different applications. 

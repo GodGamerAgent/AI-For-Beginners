@@ -32,6 +32,18 @@ We can also do the opposite. If we have a collection of images, we can pass this
 
 Open the [Clip.ipynb](Clip.ipynb) notebook to see CLIP in action.
 
+### Applied lab for binary classification metrics
+
+The [binary classification metrics lab](applied-labs/r38-t002/README.md) evaluates fixed synthetic labels after the kind of label selection shown above. It covers binary metrics without running CLIP or assessing its performance.
+
+From the repository root with Python 3 and its standard library, run
+
+```sh
+python3 lessons/X-Extras/X1-MultiModal/applied-labs/r38-t002/example.py
+```
+
+For `y_true = [1, 1, 0, 0]` and `y_pred = [1, 0, 1, 0]`, the matrix is `[[1, 1], [1, 1]]` with true rows and predicted columns. TP, FN, FP and TN are all 1, and precision and recall are both 0.5. A metric with a zero denominator returns 0.0.
+
 ## Image Generation with VQGAN+ CLIP
 
 CLIP can also be used for **image generation** from a text prompt. In order to do this, we need a **generator model** that will be able to generate images based on some vector input. One of such models is called [VQGAN](https://compvis.github.io/taming-transformers/) (Vector-Quantized GAN).

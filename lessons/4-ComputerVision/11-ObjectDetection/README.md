@@ -47,6 +47,18 @@ While for image classification it is easy to measure how well the algorithm perf
 
 The idea is simple - we divide the area of intersection between two figures by the area of their union. For two identical areas, IoU would be 1, while for completely disjointed areas it will be 0. Otherwise it will vary from 0 to 1. We typically only consider those bounding boxes for which IoU is over a certain value.
 
+#### Applied lab for tracing bounding-box IoU
+
+The [bounding-box IoU lab](applied-labs/r38-t004/README.md) traces intersection and union areas for two synthetic boxes. The example covers box geometry without running an object detector.
+
+From the repository root with Python 3 and its standard library, run
+
+```sh
+python3 lessons/4-ComputerVision/11-ObjectDetection/applied-labs/r38-t004/example.py
+```
+
+For boxes `[0, 0, 2, 2]` and `[1, 1, 3, 3]` in `[x_min, y_min, x_max, y_max]` order, the trace shows both areas are `4`, the intersection is `1`, the union is `7`, and IoU is `1/7` (`0.14285714285714285`).
+
 #### Applied questions for bounding-box IoU
 
 The [bounding-box scenario lab](applied-labs/r38-t010/README.md) uses synthetic boxes to predict an overlap, explain an inverted-coordinate error, and choose a zero-area policy.

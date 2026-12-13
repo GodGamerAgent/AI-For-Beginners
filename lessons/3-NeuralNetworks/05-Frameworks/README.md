@@ -43,6 +43,18 @@ High-level API| [Keras](IntroKeras.ipynb) | *PyTorch Lightning*
 
 After mastering the frameworks, let's recap the notion of overfitting.
 
+### Applied lab for offline request routing
+
+The [request routing lab](applied-labs/r38-t005/README.md) illustrates a component boundary like the APIs above. A router chooses a handler and delegates through a callable using a local mock service.
+
+From the repository root with Python 3 and its standard library, run
+
+~~~sh
+python3 lessons/3-NeuralNetworks/05-Frameworks/applied-labs/r38-t005/example.py
+~~~
+
+The fixture routes `help` to `support`, `calculate` to `calculator`, and `unknown` to `fallback`. The ambiguous `calculate and help` routes to `support` and records both matches and `help` as the chosen rule.
+
 # Overfitting
 
 Overfitting is an extremely important concept in machine learning, and it is very important to get it right!

@@ -1,0 +1,118 @@
+R38-T002 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/X-Extras/X1-MultiModal/applied-labs/r38-t002/example.py
+Expected stdout:
+Confusion matrix: [[1, 1], [1, 1]]
+TP=1, FN=1, FP=1, TN=1
+Precision=0.5, recall=0.5
+Actual stdout:
+Confusion matrix: [[1, 1], [1, 1]]
+TP=1, FN=1, FP=1, TN=1
+Precision=0.5, recall=0.5
+Actual exit: 0
+
+Normal, boundary and invalid fixtures
+Each fixture ran with python3 in its own process.
+Balanced fixture with args ([1, 1, 0, 0], [1, 0, 1, 0])
+  Expected: ([[1, 1], [1, 1]], 0.5, 0.5)
+  Actual:   ([[1, 1], [1, 1]], 0.5, 0.5)
+  Expected exit: 0, actual exit: 0
+Smallest valid positive match with args ([1], [1])
+  Expected: ([[0, 0], [0, 1]], 1.0, 1.0)
+  Actual:   ([[0, 0], [0, 1]], 1.0, 1.0)
+  Expected exit: 0, actual exit: 0
+Imbalanced labels with args ([1, 1, 1, 0], [1, 0, 0, 1])
+  Expected: ([[0, 1], [2, 1]], 0.5, 0.3333333333333333)
+  Actual:   ([[0, 1], [2, 1]], 0.5, 0.3333333333333333)
+  Expected exit: 0, actual exit: 0
+No predicted positives with args ([1, 0], [0, 0])
+  Expected: ([[1, 0], [1, 0]], 0.0, 0.0)
+  Actual:   ([[1, 0], [1, 0]], 0.0, 0.0)
+  Expected exit: 0, actual exit: 0
+No actual positives with args ([0, 0], [1, 0])
+  Expected: ([[1, 1], [0, 0]], 0.0, 0.0)
+  Actual:   ([[1, 1], [0, 0]], 0.0, 0.0)
+  Expected exit: 0, actual exit: 0
+Both denominators zero with args ([0], [0])
+  Expected: ([[1, 0], [0, 0]], 0.0, 0.0)
+  Actual:   ([[1, 0], [0, 0]], 0.0, 0.0)
+  Expected exit: 0, actual exit: 0
+Unequal lengths with args ([1, 0], [1])
+  Expected: ValueError: label lists must have the same non-zero length
+  Actual:   ValueError: label lists must have the same non-zero length
+  Expected exit: 1, actual exit: 1
+Empty pair with args ([], [])
+  Expected: ValueError: label lists must have the same non-zero length
+  Actual:   ValueError: label lists must have the same non-zero length
+  Expected exit: 1, actual exit: 1
+Invalid label with args ([2], [0])
+  Expected: ValueError: labels must be integers 0 or 1
+  Actual:   ValueError: labels must be integers 0 or 1
+  Expected exit: 1, actual exit: 1
+
+Discovery check
+$ python3 -m unittest discover -s lessons/X-Extras/X1-MultiModal/applied-labs/r38-t002 -p "test_*.py"
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_balanced_fixture (test_example.BinaryMetricsTests) ... ok
+test_both_denominators_zero (test_example.BinaryMetricsTests) ... ok
+test_empty_input (test_example.BinaryMetricsTests) ... ok
+test_imbalanced_fixture_distinguishes_precision_from_recall (test_example.BinaryMetricsTests) ... ok
+test_no_actual_positives (test_example.BinaryMetricsTests) ... ok
+test_no_predicted_positives (test_example.BinaryMetricsTests) ... ok
+test_nonbinary_labels_in_either_input (test_example.BinaryMetricsTests) ... ok
+test_single_correct_positive (test_example.BinaryMetricsTests) ... ok
+test_unequal_lengths (test_example.BinaryMetricsTests) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result check (temporary copy)
+Change 'predicted_positives = tp + fp' to 'predicted_positives = tp + fn'. Expect assertion failure and exit 1.
+...F.....
+======================================================================
+FAIL: test_imbalanced_fixture_distinguishes_precision_from_recall (test_example.BinaryMetricsTests.test_imbalanced_fixture_distinguishes_precision_from_recall)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<temporary copy>/test_example.py", line 14, in test_imbalanced_fixture_distinguishes_precision_from_recall
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        binary_metrics([1, 1, 1, 0], [1, 0, 0, 1]),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ([[0, 1], [2, 1]], 0.5, 1 / 3),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Tuples differ: ([[0, 1], [2, 1]], 0.3333333333333333, 0.3333333333333333) != ([[0, 1], [2, 1]], 0.5, 0.3333333333333333)
+
+First differing element 1:
+0.3333333333333333
+0.5
+
+- ([[0, 1], [2, 1]], 0.3333333333333333, 0.3333333333333333)
+?                      ^^^^^^^^^^^^^^^^
+
++ ([[0, 1], [2, 1]], 0.5, 0.3333333333333333)
+?                      ^
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+FAILED (failures=1)
+Actual exit: 1
