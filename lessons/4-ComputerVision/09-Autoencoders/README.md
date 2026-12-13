@@ -65,6 +65,18 @@ Learn more about autoencoders in these corresponding notebooks:
 * [Autoencoders in TensorFlow](AutoencodersTF.ipynb)
 * [Autoencoders in PyTorch](AutoEncodersPyTorch.ipynb)
 
+### Applied lab for image-batch preprocessing
+
+The [image-batch lab](applied-labs/r38-t008/README.md) checks synthetic grayscale inputs before an autoencoder would try to reconstruct them.
+
+From the repository root with Python 3 and its standard library, run
+
+~~~sh
+python3 lessons/4-ComputerVision/09-Autoencoders/applied-labs/r38-t008/example.py
+~~~
+
+The lab reports a missing pixel in `[[[0, None], [128, 64]]]`, then processes `[[[0, 255], [128, 64]]]` in the same process. The valid result keeps shape `(1, 2, 2)` and gives `[[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]`.
+
 ## Properties of Autoencoders
 
 * **Data Specific** - they only work well with the type of images they have been trained on. For example, if we train a super-resolution network on flowers, it will not work well on portraits. This is because the network can produce higher resolution image by taking fine details from features learned from the training dataset.

@@ -1,0 +1,85 @@
+R38-T008 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/4-ComputerVision/09-Autoencoders/applied-labs/r38-t008/example.py
+Expected stdout:
+Rejected: pixel at (0, 0, 1) must be a number in 0..255, got None
+Recovered shape: (1, 2, 2)
+Normalized batch: [[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]
+Actual stdout:
+Rejected: pixel at (0, 0, 1) must be a number in 0..255, got None
+Recovered shape: (1, 2, 2)
+Normalized batch: [[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]
+Actual exit: 0
+
+Fresh-process scenarios after implementation
+Required fixture
+  Input/call: normalize_batch([[[0, 255], [128, 64]]])
+  Expected: [[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]
+  Actual:   [[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]
+  Expected exit: 0, actual exit: 0
+Smallest valid shape and upper endpoint
+  Input/call: normalize_batch([[[255]]])
+  Expected: [[[1.0]]]
+  Actual:   [[[1.0]]]
+  Expected exit: 0, actual exit: 0
+Missing pixel
+  Input/call: normalize_batch([[[0, None], [128, 64]]])
+  Expected: ValueError: pixel at (0, 0, 1) must be a number in 0..255, got None
+  Actual:   ValueError: pixel at (0, 0, 1) must be a number in 0..255, got None
+  Expected exit: 1, actual exit: 1
+Negative pixel
+  Input/call: normalize_batch([[[-1]]])
+  Expected: ValueError: pixel at (0, 0, 0) must be a number in 0..255, got -1
+  Actual:   ValueError: pixel at (0, 0, 0) must be a number in 0..255, got -1
+  Expected exit: 1, actual exit: 1
+Above maximum
+  Input/call: normalize_batch([[[256]]])
+  Expected: ValueError: pixel at (0, 0, 0) must be a number in 0..255, got 256
+  Actual:   ValueError: pixel at (0, 0, 0) must be a number in 0..255, got 256
+  Expected exit: 1, actual exit: 1
+Ragged rows
+  Input/call: normalize_batch([[[0], [0, 1]]])
+  Expected: ValueError: image 0, row 1 must contain 1 pixels
+  Actual:   ValueError: image 0, row 1 must contain 1 pixels
+  Expected exit: 1, actual exit: 1
+
+Discovery check
+$ python3 -m unittest discover -s lessons/4-ComputerVision/09-Autoencoders/applied-labs/r38-t008 -p "test_*.py"
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_invalid_numeric_range (test_example.NormalizeBatchTests) ... ok
+test_invalid_shapes (test_example.NormalizeBatchTests) ... ok
+test_missing_pixel_then_recovery_in_same_process (test_example.NormalizeBatchTests) ... ok
+test_numeric_batch_with_two_images (test_example.NormalizeBatchTests) ... ok
+test_required_fixture_preserves_shape_input_and_endpoints (test_example.NormalizeBatchTests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result in a temporary copy
+Replace 'normalized_row.append(pixel / 255)' with 'normalized_row.append(pixel / 256)'.
+Expected assertion failure and exit 1.
+FAIL: test_missing_pixel_then_recovery_in_same_process (test_example.NormalizeBatchTests.test_missing_pixel_then_recovery_in_same_process)
+AssertionError: Lists differ: [[[0.0, 0.99609375], [0.5, 0.25]]] != [[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]
+FAIL: test_numeric_batch_with_two_images (test_example.NormalizeBatchTests.test_numeric_batch_with_two_images)
+AssertionError: Lists differ: [[[0.0, 0.498046875]], [[0.99609375, 0.0]]] != [[[0.0, 0.5]], [[1.0, 0.0]]]
+FAIL: test_required_fixture_preserves_shape_input_and_endpoints (test_example.NormalizeBatchTests.test_required_fixture_preserves_shape_input_and_endpoints)
+AssertionError: Lists differ: [[[0.0, 0.99609375], [0.5, 0.25]]] != [[[0.0, 1.0], [0.5019607843137255, 0.25098039215686274]]]
+Ran 5 tests in 0.001s
+FAILED (failures=3)
+Actual exit: 1
