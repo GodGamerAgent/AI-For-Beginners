@@ -1,0 +1,98 @@
+R38-T007 verification
+Python 3.15.2
+Python 3.9.6
+git version 2.56.0
+gh version 2.102.0 (2026-09-30)
+Base commit: 43853be5a442504d3df15d9deb749c15c0b8ff63
+
+Documented CLI fixture
+$ python3 lessons/4-ComputerVision/08-TransferLearning/applied-labs/r38-t007/example.py
+Expected stdout:
+Training mean: 3.0
+Validation after filling: [100, 3.0]
+Actual stdout:
+Training mean: 3.0
+Validation after filling: [100, 3.0]
+Actual exit: 0
+
+Fresh-process scenarios after implementation
+Training-only fit
+  Input/call: fit_mean([2, None, 4])
+  Expected: 3.0
+  Actual:   3.0
+  Expected exit: 0, actual exit: 0
+Validation transformation
+  Input/call: fill_missing([100, None], fit_mean([2, None, 4]))
+  Expected: [100, 3.0]
+  Actual:   [100, 3.0]
+  Expected exit: 0, actual exit: 0
+All-missing validation with a valid fit
+  Input/call: fill_missing([None, None], fit_mean([2, None, 4]))
+  Expected: [3.0, 3.0]
+  Actual:   [3.0, 3.0]
+  Expected exit: 0, actual exit: 0
+Observed zero counts
+  Input/call: fit_mean([None, 0])
+  Expected: 0.0
+  Actual:   0.0
+  Expected exit: 0, actual exit: 0
+All-missing training
+  Input/call: fit_mean([None, None])
+  Expected: ValueError: training must contain at least one observed value
+  Actual:   ValueError: training must contain at least one observed value
+  Expected exit: 1, actual exit: 1
+Empty training
+  Input/call: fit_mean([])
+  Expected: ValueError: training must contain at least one observed value
+  Actual:   ValueError: training must contain at least one observed value
+  Expected exit: 1, actual exit: 1
+
+Discovery check
+$ python3 -m unittest discover -s lessons/4-ComputerVision/08-TransferLearning/applied-labs/r38-t007 -p "test_*.py"
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.019s
+
+OK
+Actual exit: 0
+
+Verbose discovery with the system Python
+test_all_missing_or_empty_training_is_rejected (test_example.MeanImputationTests) ... ok
+test_all_missing_validation_uses_the_same_mean (test_example.MeanImputationTests) ... ok
+test_documented_example_runs_as_a_script (test_example.MeanImputationTests) ... ok
+test_empty_validation_and_observed_zero (test_example.MeanImputationTests) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.025s
+
+OK
+Actual exit: 0
+
+Deliberate wrong result in a temporary copy
+Replace 'fill_missing(validation, fitted_mean)' with 'fill_missing(validation, fit_mean(validation))'.
+Expected assertion failure and exit 1.
+..F.
+======================================================================
+FAIL: test_documented_example_runs_as_a_script (test_example.MeanImputationTests.test_documented_example_runs_as_a_script)
+----------------------------------------------------------------------
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        result.stdout,
+        ^^^^^^^^^^^^^^
+        "Training mean: 3.0\nValidation after filling: [100, 3.0]\n",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 'Training mean: 3.0\nValidation after filling: [100, 100.0]\n' != 'Training mean: 3.0\nValidation after filling: [100, 3.0]\n'
+  Training mean: 3.0
+- Validation after filling: [100, 100.0]
+?                                 ^^^
++ Validation after filling: [100, 3.0]
+?                                 ^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.020s
+
+FAILED (failures=1)
+Actual exit: 1
